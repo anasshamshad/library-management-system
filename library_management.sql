@@ -44,10 +44,9 @@ CREATE TABLE IF NOT EXISTS ContactMessages (
 );
 
 -- Sample login user (username: admin, password: admin123)
--- Password is stored as a plain value here for beginner simplicity,
--- matching the "minimal PHP" approach in the project plan.
-INSERT INTO Users (Username, Password) VALUES ('admin', 'admin123')
-ON DUPLICATE KEY UPDATE Username = Username;
+-- Demo login: admin / admin123 (stored as a hash; change it for real use)
+INSERT INTO Users (Username, Password) VALUES ('admin', '$2y$10$heYtaGpvpr2UbPmlE4DRWunAknD7F7LHuPsNO3yoi3JcD/bGmKNNS')
+ON DUPLICATE KEY UPDATE Password = VALUES(Password);
 
 -- Sample books so the site isn't empty when you demo it
 INSERT INTO Books (Title, Author, Category, Quantity) VALUES

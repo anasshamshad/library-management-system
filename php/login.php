@@ -6,13 +6,15 @@ header('Content-Type: application/json');
 $username = $_POST['username'] ?? '';
 $password = $_POST['password'] ?? '';
 
-$stmt = $conn->prepare("SELECT UserID, Username FROM Users WHERE Username = ? AND Password = ?");
-$stmt->bind_param("ss", $username, $password);
+$stmt = $conn->prepare("SELECT UserID, Username, Password FROM Users WHERE Username = ?");
+$stmt->bind_param("s", $username);
 $stmt->execute();
 $result = $stmt->get_result();
 
-if ($result->num_rows === 1) {
-    $user = $result->fetch_assoc();
+$user = $result->fetch_assoc();
+
+if ($user && password_verify($password, $user['Password'])) {
+    session_regenerate_id(true);
     $_SESSION['username'] = $user['Username'];
     echo json_encode(["success" => true, "message" => "Login successful"]);
 } else {
