@@ -1,3 +1,14 @@
+// Sends the user to the login page if the server says they are not logged in.
+function authFetch(url, options) {
+    return fetch(url, options).then(function (res) {
+        if (res.status === 401) {
+            window.location.href = "login.html";
+            return new Promise(function () {});
+        }
+        return res;
+    });
+}
+
 document.addEventListener("DOMContentLoaded", function () {
     highlightActiveNav();
     setupLoginStatus();
@@ -103,7 +114,7 @@ function setupBooksPage() {
         addForm.addEventListener("submit", function (e) {
             e.preventDefault();
             const formData = new FormData(addForm);
-            fetch("php/addBook.php", { method: "POST", body: formData })
+            authFetch("php/addBook.php", { method: "POST", body: formData })
                 .then(function (res) { return res.json(); })
                 .then(function (data) {
                     if (data.success) {
@@ -125,7 +136,7 @@ function deleteBook(button) {
     const formData = new FormData();
     formData.append("bookId", button.getAttribute("data-id"));
 
-    fetch("php/deleteBook.php", { method: "POST", body: formData })
+    authFetch("php/deleteBook.php", { method: "POST", body: formData })
         .then(function (res) { return res.json(); })
         .then(function () { window.location.reload(); });
 }
@@ -158,7 +169,7 @@ function setupBorrowPage() {
         borrowForm.addEventListener("submit", function (e) {
             e.preventDefault();
             const formData = new FormData(borrowForm);
-            fetch("php/borrowBook.php", { method: "POST", body: formData })
+            authFetch("php/borrowBook.php", { method: "POST", body: formData })
                 .then(function (res) { return res.json(); })
                 .then(function (data) {
                     alert(data.message);
@@ -168,7 +179,7 @@ function setupBorrowPage() {
     }
 
     function loadRecords() {
-        fetch("php/getBorrowRecords.php")
+        authFetch("php/getBorrowRecords.php")
             .then(function (res) { return res.json(); })
             .then(renderRecords)
             .catch(function () {
@@ -205,7 +216,7 @@ function setupBorrowPage() {
 function returnBook(borrowId) {
     const formData = new FormData();
     formData.append("borrowId", borrowId);
-    fetch("php/returnBook.php", { method: "POST", body: formData })
+    authFetch("php/returnBook.php", { method: "POST", body: formData })
         .then(function (res) { return res.json(); })
         .then(function () { window.location.reload(); });
 }
@@ -214,7 +225,7 @@ function setupReportsPage() {
     const el = document.getElementById("reportStats");
     if (!el) return;
 
-    fetch("php/getReports.php")
+    authFetch("php/getReports.php")
         .then(function (res) { return res.json(); })
         .then(function (data) {
             document.getElementById("statTotalTitles").textContent = data.totalTitles;
